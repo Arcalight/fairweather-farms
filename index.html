@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Fairweather Farms</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a1c14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fairweather">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px)}
+html,body{margin:0;height:100%;background:#2a1c14;color:#fbeedb;font:600 16px/1.45 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:100%;height:100%;outline:0}
+#edge{position:fixed;visibility:hidden;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#a8654a,#3b2a3c)}
+#load b{font-size:28px}#track{width:min(280px,70vw);height:12px;border:2px solid #fbeedb;padding:2px}#fill{height:100%;width:0;background:#ffc65c}
+#tip{max-width:300px;font-weight:400}
+</style></head><body><canvas id="canvas" tabindex="0">Your browser can't show this game.</canvas><div id="edge"></div>
+<div id="load"><b>Fairweather Farms</b><div id="track"><div id="fill"></div></div><span id="msg">Loading, about 13 MB the first time</span><span id="tip" hidden>To play full screen, tap Share, then Add to Home Screen.</span></div>
+<script src="index.e3f56ee40e.js"></script><script>{
+const $=i=>document.getElementById(i),F={"wasm": {"name": "engine.99962b2967.gz", "size": 9377158, "raw": 37685705}, "pck": {"name": "game.8bd72d2f10.gz", "size": 3483051, "raw": 3903908}};
+// The game asks for this to keep its menus clear of the notch and home indicator (CSS pixels).
+window.farmSafeArea=()=>{const s=getComputedStyle($('edge')),n=k=>parseFloat(s['padding'+k])||0;return JSON.stringify({top:n('Top'),right:n('Right'),bottom:n('Bottom'),left:n('Left')})};
+const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+$('tip').hidden=app||!/iPhone|iPad/.test(navigator.userAgent);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(console.warn);
+let got=0;const total=F.wasm.size+F.pck.size;
+const fail=e=>{console.error(e);$('load').style.display='';$('msg').textContent='This could not start here. '+(e&&e.message||e)};
+// The big files are stored compressed; unpack them while they download.
+const real=window.fetch.bind(window);
+window.fetch=async(u,o)=>{const k=(/index\.(wasm|pck)/.exec(String(u&&u.url||u))||[])[1];if(!k)return real(u,o);
+ const r=await real(F[k].name);if(!r.ok)throw Error('Could not load '+F[k].name);
+ const count=new TransformStream({transform(c,t){got+=c.byteLength;$('fill').style.width=Math.min(100,got/total*100)+'%';t.enqueue(c)}});
+ return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':k=='wasm'?'application/wasm':'application/octet-stream'}})};
+try{
+ const miss=Engine.getMissingFeatures({threads:false});if(miss.length)throw Error(miss.join(', '));
+ new Engine({canvas:$('canvas'),executable:'index',mainPack:'index.pck',args:[],canvasResizePolicy:2,focusCanvas:true,experimentalVK:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'index.pck':F.pck.raw,'index.wasm':F.wasm.raw}}).startGame().then(()=>{$('load').style.display='none'}).catch(fail);
+ $('canvas').addEventListener('contextmenu',e=>e.preventDefault());
+}catch(e){fail(e)}
+}</script></body></html>
