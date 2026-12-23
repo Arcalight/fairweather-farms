@@ -1,6 +1,6 @@
 // Keeps the big game files on the phone so only the first visit downloads them.
 // Files with a hash in their name never change. Everything else is fetched fresh, with the saved copy as a fallback offline.
-const CACHE='farm-files',KEEP=["engine.99962b2967.gz", "game.b20ede610a.gz", "index.e3f56ee40e.js"];
+const CACHE='farm-files',KEEP=["engine.99962b2967.gz", "game.4bb2538d56.gz", "index.e3f56ee40e.js"];
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);
  for(const r of await c.keys()){const n=new URL(r.url).pathname.split('/').pop();if(/\.[0-9a-f]{10}\./.test(n)&&!KEEP.includes(n))await c.delete(r)}
