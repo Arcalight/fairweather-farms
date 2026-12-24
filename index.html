@@ -23,6 +23,12 @@ canvas{display:block;width:100%;height:100%;outline:0}
 let chip='';const make=HTMLCanvasElement.prototype.getContext;
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 HTMLCanvasElement.prototype.getContext=function(t,o){const web=/webgl/.test(t),g=make.call(this,t,web?{...o,powerPreference:'high-performance'}:o);
+ if(g&&web&&g.blitFramebuffer&&!g.farm){g.farm=1;
+  // Godot 4.6 also copies the stencil buffer when it stretches the 3D picture to the screen. Browsers on Windows do that on the processor, which holds even a fast PC near 25 frames a second
+  // (godotengine/godot issue 119317, fixed in Godot 4.8). The game uses no stencil and nothing reads the stretched depth, so both are left out. Remove this once the game is on 4.8.
+  const blit=g.blitFramebuffer.bind(g),ask=g.getParameter.bind(g);
+  g.blitFramebuffer=(a,b,c,d,e,f,h,i,m,l)=>{m&=~1024;const same=c-a===h-e&&d-b===i-f;if(m&16384||m&&same)blit(a,b,c,d,e,f,h,i,m,l)};
+  g.getParameter=n=>n===3089?g.isEnabled(n):ask(n)} // the engine asks this every frame, and asking this way doesn't make the browser wait
  if(g&&web&&!chip){const x=g.getExtension('WEBGL_debug_renderer_info');chip=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'unknown');
   if(/swiftshader|basic render|llvmpipe|softpipe|software/i.test(chip))setTimeout(()=>tell("This browser isn't using your computer's graphics chip, so the game runs slowly. Close all of its windows and open it again. If this comes back, turn on graphics acceleration in its settings (in Edge, go to edge://settings/system), then restart it."),6000)}
  return g};
@@ -34,7 +40,7 @@ window.addEventListener('webglcontextlost',()=>{store('farm-graphics-lost','1');
 window.farmGraphics=()=>chip;window.farmGraphicsLost=()=>store('farm-graphics-lost')==='1';
 }</script>
 <script src="index.e3f56ee40e.js"></script><script>{
-const $=i=>document.getElementById(i),F={"wasm": {"name": "engine.99962b2967.gz", "size": 9377158, "raw": 37685705}, "pck": {"name": "game.09e1d26865.gz", "size": 7831358, "raw": 8778428}};
+const $=i=>document.getElementById(i),F={"wasm": {"name": "engine.99962b2967.gz", "size": 9377158, "raw": 37685705}, "pck": {"name": "game.2b495d013c.gz", "size": 7831566, "raw": 8778636}};
 // The game asks for this to keep its menus clear of the notch and home indicator (CSS pixels).
 window.farmSafeArea=()=>{const s=getComputedStyle($('edge')),n=k=>parseFloat(s['padding'+k])||0;return JSON.stringify({top:n('Top'),right:n('Right'),bottom:n('Bottom'),left:n('Left')})};
 const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
