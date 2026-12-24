@@ -18,8 +18,23 @@ canvas{display:block;width:100%;height:100%;outline:0}
 #tip{max-width:300px;font-weight:400}
 </style></head><body><canvas id="canvas" tabindex="0">Your browser can't show this game.</canvas><div id="edge"></div>
 <div id="load"><b>Fairweather Farms</b><div id="track"><div id="fill"></div></div><span id="msg">Loading, about 17 MB the first time</span><span id="tip" hidden>To play full screen, tap Share, then Add to Home Screen.</span></div>
+<script>{
+// Which graphics chip is drawing? Asks for the fast one, and says so when the browser isn't using any (then every game is slow).
+let chip='';const make=HTMLCanvasElement.prototype.getContext;
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+HTMLCanvasElement.prototype.getContext=function(t,o){const web=/webgl/.test(t),g=make.call(this,t,web?{...o,powerPreference:'high-performance'}:o);
+ if(g&&web&&!chip){const x=g.getExtension('WEBGL_debug_renderer_info');chip=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'unknown');
+  if(/swiftshader|basic render|llvmpipe|softpipe|software/i.test(chip))setTimeout(()=>tell("This browser isn't using your computer's graphics chip, so the game runs slowly. Close all of its windows and open it again. If this comes back, turn on graphics acceleration in its settings (in Edge, go to edge://settings/system), then restart it."),6000)}
+ return g};
+const tell=m=>{const b=document.createElement('div'),x=document.createElement('button');b.id='graphics';
+ b.style.cssText='position:fixed;z-index:9;left:50%;top:52px;transform:translateX(-50%);box-sizing:border-box;width:min(560px,94vw);display:flex;gap:12px;align-items:start;padding:12px 14px;border-radius:10px;background:#fbf8ef;color:#22302b;font:500 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 18px #0006;touch-action:auto';
+ x.textContent='OK';x.style.cssText='flex:none;padding:8px 14px;border:0;border-radius:8px;background:#1f4a3c;color:#fff;font:inherit;cursor:pointer';
+ x.onclick=()=>b.remove();document.getElementById('graphics')?.remove();b.append(m,x);document.body.append(b)};
+window.addEventListener('webglcontextlost',()=>{store('farm-graphics-lost','1');tell('The graphics chip stopped for a moment. Reload the page to carry on. Your farm is saved.')},true);
+window.farmGraphics=()=>chip;window.farmGraphicsLost=()=>store('farm-graphics-lost')==='1';
+}</script>
 <script src="index.e3f56ee40e.js"></script><script>{
-const $=i=>document.getElementById(i),F={"wasm": {"name": "engine.99962b2967.gz", "size": 9377158, "raw": 37685705}, "pck": {"name": "game.8a5d7adacb.gz", "size": 7830548, "raw": 8777900}};
+const $=i=>document.getElementById(i),F={"wasm": {"name": "engine.99962b2967.gz", "size": 9377158, "raw": 37685705}, "pck": {"name": "game.09e1d26865.gz", "size": 7831358, "raw": 8778428}};
 // The game asks for this to keep its menus clear of the notch and home indicator (CSS pixels).
 window.farmSafeArea=()=>{const s=getComputedStyle($('edge')),n=k=>parseFloat(s['padding'+k])||0;return JSON.stringify({top:n('Top'),right:n('Right'),bottom:n('Bottom'),left:n('Left')})};
 const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
